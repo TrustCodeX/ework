@@ -1,0 +1,60 @@
+name: Self-host server images
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Server version from a published self-host release (e.g. 0.4.58)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: self-host-server-images-${{ inputs.version }}
+
+jobs:
+  publish:
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      IMAGE: docker.io/trustcodex/ework
+    steps:
+      - name: Validate the version
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+      - name: Publish server images from the release archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          release="self-host-v$VERSION"
+          assets=$(gh release view "$release" --repo "$GITHUB_REPOSITORY" --json assets,isDraft,isPrerelease)
+          jq -e '(.isDraft or .isPrerelease) | not' <<< "$assets" > /dev/null
+          for arch in amd64 arm64; do
+            archive="ework-images-$arch.tar.gz"
+            digest=$(jq -er --arg name "$archive" '.assets[] | select(.name == $name).digest | select(test("^sha256:[0-9a-f]{64}$")) | sub("^sha256:"; "")' <<< "$assets")
+            gh release download "$release" --repo "$GITHUB_REPOSITORY" --pattern "$archive"
+            printf '%s  %s\n' "$digest" "$archive" | sha256sum --check
+            docker image load --input "$archive"
+            for service in host cofre push; do
+              source="ework-local/$service:$VERSION-$arch"
+              test "$(docker image inspect "$source" --format '{{.Os}}/{{.Architecture}}')" = "linux/$arch"
+              target="$IMAGE:$service-$VERSION-$arch"
+              docker image tag "$source" "$target"
+              docker image push "$target"
+            done
+          done
+      - name: Publish tags for AMD64 and ARM64
+        run: |
+          for service in host cofre push; do
+            tag="$IMAGE:$service-$VERSION"
+            docker buildx imagetools create --tag "$tag" "$tag-amd64" "$tag-arm64"
+          done
