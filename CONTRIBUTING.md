@@ -1,11 +1,10 @@
 # Contributing
 
-This repository is the **published** form of the specification. It is generated
-from a working repository where the drafts are written, so a pull request
-changing a file here would be overwritten by the next publication.
+Send changes to the [web client](web/) as pull requests here. Run `npm run check`
+from `web/` before submitting.
 
-That is not a way of saying contributions are unwelcome. It is a warning about
-where they land.
+A separate working repository generates the specification documents. Open an
+issue here with corrections to those documents.
 
 ## What is useful right now
 
