@@ -1,0 +1,10 @@
+{
+  "name": "e-work",
+  "short_name": "e-work",
+  "description": "Tasks that reach anyone.",
+  "start_url": "/inbox",
+  "display": "standalone",
+  "background_color": "#fbfaf7",
+  "theme_color": "#1d6f56",
+  "icons": [{ "src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

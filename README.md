@@ -121,11 +121,17 @@ it.
 There is also [a paper](paper/consent-before-delivery.md) making the argument in
 academic form, and [the publication path](spec/PUBLISHING.md) towards the IETF.
 
+## Run e-work on your server
+
+Use the [Docker Compose guide](https://eworkprotocol.org/docs/self-host/) to run
+an e-work host on your domain. The [open-source web client](web/) is published
+as [`trustcodex/ework:web`](https://hub.docker.com/r/trustcodex/ework).
+
 ## Try it
 
 Three reference hosts are public, on different domains, federating with each
 other. They exist to prove that federation works between real domains and not
-between two processes on one machine. Each serves the web client at `/app/`.
+between two processes on one machine. The official web client is at `ework.imake.codes`.
 
 - <https://ework.imake.codes>
 - <https://ework.dainner.app>
@@ -154,3 +160,5 @@ is welcome.
 The specification is licensed under [CC BY-SA 4.0](LICENSE). You may implement it
 freely, including in closed and commercial software: the share-alike applies to
 derivatives of the *text*, not to implementations of the protocol.
+
+The [web client](web/) is licensed under [Apache 2.0](web/LICENSE).
