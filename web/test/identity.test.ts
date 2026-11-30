@@ -2,7 +2,7 @@
 // protocol, against a fake host that verifies every signature and chain.
 
 import assert from 'node:assert/strict';
-import { after, before, describe, it } from 'node:test';
+import { after, before, beforeEach, describe, it } from 'node:test';
 import { act, allowRequest, comment, pendingRequests, processBridge, syncAccount } from '../src/bridge.ts';
 import { checkName, clientFor, createIdentity, fullAccount } from '../src/identity.ts';
 import { targetsFor } from '../src/board.ts';
@@ -353,9 +353,17 @@ describe('who does it, over e-work', () => {
     await createIdentity(h.s, full(hugo.id), 'hugo');
   });
 
+  beforeEach(() => {
+    // Keep each test's API calls in its own per-key rate limit bucket.
+    gina = h.account('gina.id@example.com');
+    hugo = h.account('hugo.id@example.com');
+  });
+
   /** Gina asks Hugo through e-work, Hugo allows her the first time, and the offer lands on his side. */
   async function deliver(input: Record<string, unknown>) {
-    const created = await json(await h.api(gina.key, 'POST', '/v1/tasks', { to: 'hugo@partner.example', ...input }));
+    const response = await h.api(gina.key, 'POST', '/v1/tasks', { to: 'hugo@partner.example', ...input });
+    assert.equal(response.status, 201);
+    const created = await json(response);
     await processBridge(h.s);
     await syncAccount(h.s, full(hugo.id), true);
     const request = pendingRequests(h.s, hugo.id).find((r) => r.issuer === 'gina@partner.example');
