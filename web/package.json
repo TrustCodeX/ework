@@ -1,0 +1,30 @@
+{
+  "name": "ework-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "e-work proof of concept: tasks that reach anyone, for people and agents.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.ts",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test",
+    "bridge-identity": "node --disable-warning=ExperimentalWarning scripts/bridge-identity.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.6",
+    "hono": "4.13.16",
+    "nodemailer": "10.3.1",
+    "undici": "7.30.2"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/nodemailer": "8.0.2",
+    "typescript": "7.0.2"
+  },
+  "license": "Apache-2.0"
+}
