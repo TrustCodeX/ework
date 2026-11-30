@@ -124,8 +124,8 @@ academic form, and [the publication path](spec/PUBLISHING.md) towards the IETF.
 ## Run e-work on your server
 
 Use the [Docker Compose guide](https://eworkprotocol.org/docs/self-host/) to run
-an e-work host on your domain. The [open-source web client](web/) is published
-as [`trustcodex/ework:web`](https://hub.docker.com/r/trustcodex/ework).
+an e-work host on your domain. The [open-source web client](web/) ships with the
+installation bundle as `trustcodex/ework:web`.
 
 ## Try it
 
